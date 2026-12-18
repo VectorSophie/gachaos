@@ -3,7 +3,7 @@ name = "gachaos"
 version = "0.3.0"
 description = "A boredom gacha that curses your desktop"
 edition = "2021"
-rust-version = "1.80"
+rust-version = "1.90"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
