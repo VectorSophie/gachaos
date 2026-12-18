@@ -40,13 +40,13 @@
     desc: `Test entry: ${name}.`, oneIn: ONE_IN[tier],
   })));
   const st = { tickets: 24, pity: 0, pityLegend: 0, pulls: 0, counts: [0, 0, 0, 0, 0, 0], best: -1, bestName: '', history: [], sound: false,
-    active: null, pending: null, shields: 0, freePulls: 0 };
+    active: [], pending: null, shields: 0, freePulls: 0 };
   const calls = [];
   const mock = { st, calls, kind: null };
   const snap = () => ({
     tickets: st.tickets, cap: 24, pity: st.pity, pityThreshold: 20, pityLegend: st.pityLegend, pityLegendThreshold: 90,
     pulls: st.pulls, counts: st.counts.slice(), best: st.best, bestName: st.bestName, history: st.history.slice(), sound: st.sound, qa: true,
-    nextTicketAtMs: st.tickets < 24 ? Date.now() + 3600e3 : null, active: st.active,
+    nextTicketAtMs: st.tickets < 24 ? Date.now() + 3600e3 : null, active: st.active.slice(),
     boons: { freePulls: st.freePulls, luckPulls: 0, midas: 0, shields: st.shields, immuneUntilMs: 0 },
     recovered: null, tiers: TIER_NAMES, catalog: CATALOG,
   });
@@ -54,7 +54,6 @@
     get_state: () => snap(),
     pull: ({ force }) => {
       if (st.tickets <= 0 && !st.freePulls) throw 'no_tickets';
-      st.active = null;
       const free = st.freePulls > 0;
       if (free) st.freePulls--; else st.tickets--;
       const tier = force ?? 0;
@@ -70,10 +69,10 @@
       st.pending = null;
       const c = CATALOG.find(x => x.id === id);
       if (c.kind === 'blessing') { st.shields++; return { result: 'blessed', message: null, failed: [], state: snap() }; }
-      st.active = { id, untilMs: Date.now() + c.secs * 1000, parts: [id] };
+      st.active.push({ id, untilMs: Date.now() + c.secs * 1000, parts: [id] });
       return { result: 'cursed', message: null, failed: [], state: snap() };
     },
-    cure_all: () => { st.active = null; return snap(); },
+    cure_all: () => { st.active = []; return snap(); },
     set_sound: ({ on }) => { st.sound = on; },
     qa_refill: () => { st.tickets = 24; return snap(); },
     qa_reset: () => snap(),

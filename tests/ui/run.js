@@ -70,7 +70,7 @@ fs.mkdirSync(out, { recursive: true });
   await page.click('#dlglayer .btns .btn >> nth=0');
   await page.waitForTimeout(100);
   const closed = await page.evaluate(() => ({
-    cured: __MOCK__.st.active === null,
+    cured: __MOCK__.st.active.length === 0,
     hid: __MOCK__.calls.slice(-3).some(c => c[0] === 'hide_to_tray'),
   }));
   const closeOk = closeTitle === 'Close gachaos?' && closed.cured && closed.hid;
